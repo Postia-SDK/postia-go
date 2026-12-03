@@ -1,5 +1,7 @@
 # postia-go
 
+[![Official Postia SDK](https://img.shields.io/badge/Postia-Official%20SDK-000000?style=flat-square)](https://developers.postia.app/)
+
 Official Go SDK for the [Postia API](https://pub.postia.app). Zero external dependencies — built purely on the Go standard library (`net/http`).
 
 Requires **Go 1.21+**.
