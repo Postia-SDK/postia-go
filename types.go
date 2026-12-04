@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"time"
 )
 
 // PostStatus represents the lifecycle state of a post.
@@ -86,16 +87,16 @@ type FieldError struct {
 // ProblemError represents an RFC 9457 application/problem+json error response
 // returned by the Postia API.
 type ProblemError struct {
-	Type              string       `json:"type"`
-	Title             string       `json:"title"`
-	Status            int          `json:"status"`
-	Detail            string       `json:"detail,omitempty"`
-	RequestID         string       `json:"request_id,omitempty"`
-	Errors            []FieldError `json:"errors,omitempty"`
-	RetryAfter        *int         `json:"-"`
-	RateLimit         *RateLimit   `json:"-"`
-	RawBody           string       `json:"-"`
-	HeaderRequestID   string       `json:"-"`
+	Type            string       `json:"type"`
+	Title           string       `json:"title"`
+	Status          int          `json:"status"`
+	Detail          string       `json:"detail,omitempty"`
+	RequestID       string       `json:"request_id,omitempty"`
+	Errors          []FieldError `json:"errors,omitempty"`
+	RetryAfter      *int         `json:"-"`
+	RateLimit       *RateLimit   `json:"-"`
+	RawBody         string       `json:"-"`
+	HeaderRequestID string       `json:"-"`
 }
 
 // Error implements the error interface.
@@ -136,18 +137,18 @@ type RateLimit struct {
 
 // ResponseMeta holds metadata headers from an API response.
 type ResponseMeta struct {
-	RequestID         string
-	RateLimit         *RateLimit
-	RetryAfter        *int
+	RequestID          string
+	RateLimit          *RateLimit
+	RetryAfter         *int
 	IdempotentReplayed bool
 }
 
 // Me represents the response from GET /v1/me.
 type Me struct {
-	Account MeAccount      `json:"account"`
-	Key     MeKey          `json:"key"`
-	Limits  MeLimits       `json:"limits"`
-	Credits int            `json:"credits,omitempty"`
+	Account MeAccount `json:"account"`
+	Key     MeKey     `json:"key"`
+	Limits  MeLimits  `json:"limits"`
+	Credits int       `json:"credits,omitempty"`
 }
 
 // MeAccount describes the account associated with the API key.
@@ -173,8 +174,19 @@ type MeLimits struct {
 type Channel struct {
 	ChannelID string `json:"channel_id"`
 	Network   string `json:"network"`
-	Title     string `json:"title"`
-	Active    bool   `json:"active"`
+	// Title is the name of the channel, group, page or board posts go to.
+	Title string `json:"title"`
+	// ExternalID is the username or id of the channel on the network.
+	ExternalID string `json:"external_id,omitempty"`
+	// Account is the connected account; only on account:destination channels.
+	Account *ChannelAccount `json:"account,omitempty"`
+	Active  bool            `json:"active"`
+}
+
+// ChannelAccount is the connected account a destination belongs to.
+type ChannelAccount struct {
+	Title      string `json:"title"`
+	ExternalID string `json:"external_id"`
 }
 
 // ChannelList represents the response from GET /v1/channels.
@@ -320,8 +332,18 @@ type AddMediaFromURLRequest struct {
 
 // AnalyticsParams specifies optional query parameters for GetAnalytics.
 type AnalyticsParams struct {
-	Days      int
+	// Days is the last N days (1-365). Ignored when From is set.
+	Days int
+	// ChannelID narrows to one channel. Prefer ChannelIDs for several.
 	ChannelID string
+	// ChannelIDs narrows to several channels from ListChannels.
+	ChannelIDs []string
+	// Networks narrows to these networks, e.g. "telegram", "instagram".
+	Networks []string
+	// From is the period start. Overrides Days.
+	From time.Time
+	// To is the period end, inclusive. Now when zero.
+	To time.Time
 }
 
 // Analytics represents the response from GET /v1/analytics.

@@ -22,7 +22,7 @@ const (
 	DefaultBaseURL = "https://pub.postia.app"
 
 	// DefaultUserAgent is the User-Agent header sent by default.
-	DefaultUserAgent = "postia-go/1.0.0"
+	DefaultUserAgent = "postia-go/1.1.0"
 
 	// DefaultWebhookTolerance is the maximum allowed age of a webhook signature timestamp.
 	DefaultWebhookTolerance = 5 * time.Minute
@@ -423,8 +423,21 @@ func (c *Client) GetAnalytics(ctx context.Context, params *AnalyticsParams) (*An
 		if params.Days > 0 {
 			q.Set("days", strconv.Itoa(params.Days))
 		}
+		ids := params.ChannelIDs
 		if params.ChannelID != "" {
-			q.Set("channel_id", params.ChannelID)
+			ids = append([]string{params.ChannelID}, ids...)
+		}
+		if len(ids) > 0 {
+			q.Set("channel_id", strings.Join(ids, ","))
+		}
+		if len(params.Networks) > 0 {
+			q.Set("network", strings.Join(params.Networks, ","))
+		}
+		if !params.From.IsZero() {
+			q.Set("from", params.From.UTC().Format(time.RFC3339))
+		}
+		if !params.To.IsZero() {
+			q.Set("to", params.To.UTC().Format(time.RFC3339))
 		}
 	}
 
