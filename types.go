@@ -350,6 +350,43 @@ type AnalyticsParams struct {
 type Analytics struct {
 	Publishing PublishingAnalytics `json:"publishing"`
 	Audience   []AudienceSeries    `json:"audience"`
+	Posts      PostAnalytics       `json:"posts"`
+}
+
+// PostAnalytics reports how the posts published in the period are doing.
+type PostAnalytics struct {
+	// Measured is how many posts the totals cover.
+	Measured int         `json:"measured"`
+	Totals   PostNumbers `json:"totals"`
+	// Posts holds the 20 most recent of them.
+	Posts []PostStat `json:"posts"`
+}
+
+// PostNumbers holds what a network reports; nil means it does not give that number.
+type PostNumbers struct {
+	Views    *int `json:"views"`
+	Reach    *int `json:"reach"`
+	Likes    *int `json:"likes"`
+	Comments *int `json:"comments"`
+	Shares   *int `json:"shares"`
+	Saves    *int `json:"saves"`
+	Clicks   *int `json:"clicks"`
+}
+
+// PostStat is one published post with its numbers.
+type PostStat struct {
+	PostNumbers
+	PostID    string  `json:"post_id"`
+	ChannelID *string `json:"channel_id"`
+	Network   *string `json:"network"`
+	// Title is the channel's name.
+	Title *string `json:"title"`
+	// Text is how the post begins.
+	Text        string  `json:"text"`
+	URL         *string `json:"url"`
+	PublishedAt string  `json:"published_at"`
+	// ReadAt is when the network was last asked.
+	ReadAt string `json:"read_at"`
 }
 
 // PublishingAnalytics summarizes publishing outcomes over the requested window.

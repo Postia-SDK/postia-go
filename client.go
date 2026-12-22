@@ -22,7 +22,7 @@ const (
 	DefaultBaseURL = "https://pub.postia.app"
 
 	// DefaultUserAgent is the User-Agent header sent by default.
-	DefaultUserAgent = "postia-go/1.1.0"
+	DefaultUserAgent = "postia-go/1.2.0"
 
 	// DefaultWebhookTolerance is the maximum allowed age of a webhook signature timestamp.
 	DefaultWebhookTolerance = 5 * time.Minute
@@ -415,7 +415,7 @@ func (c *Client) AddMediaFromURL(ctx context.Context, req AddMediaFromURLRequest
 	return &out, nil
 }
 
-// GetAnalytics returns publishing counts and audience series over the requested days.
+// GetAnalytics returns publishing counts, audience series and post numbers over the requested days.
 // Operation: getAnalytics (GET /v1/analytics).
 func (c *Client) GetAnalytics(ctx context.Context, params *AnalyticsParams) (*Analytics, error) {
 	q := url.Values{}
